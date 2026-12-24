@@ -1,0 +1,339 @@
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\pdftrailerid{}\pdfsuppressptexinfo=15\fi
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm,headheight=14pt,headsep=9mm,footskip=12mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{123D53}
+\definecolor{teal}{HTML}{086C65}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,pdftitle={Sharp separation of constant runs in OEIS A335898},pdfauthor={formal-proof-notes}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{ink}PROJECT FRONTIER \quad / \quad RESEARCH NOTE}
+\fancyhead[R]{\sffamily\footnotesize\color{ink}OEIS A335898}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}24 December 2026 \quad / \quad Preprint \quad / \quad AI-assisted}
+\fancyfoot[R]{\sffamily\small\thepage}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\id}[1]{\texttt{#1}}
+\renewcommand{\refname}{References}
+\begin{document}
+\noindent{\sffamily\bfseries\color{ink}\fontsize{22}{26}\selectfont Sharp separation of constant runs\\in the Booker--Alkan sequence\par}
+\vspace{3mm}
+\noindent{\sffamily\color{teal}Exact dyadic endpoints, a uniform optimum and a finite-window reduction}\\[2pt]{\small @formal-proof-notes \quad / \quad CC BY-SA 4.0}\par
+\vspace{3mm}
+\begin{abstract}
+We study the recursively sampled sequence A335898. At every height
+$v=2^k$ with $k\ge3$ we locate the unique longest constant run, of length
+$W_k$, and characterize its left boundary by a period-three word.
+Every run of length $L$ at a smaller height satisfies $121L\le15W_k$.
+The ratio $15/121$ is attained. In addition $(k-2)(L+3)<W_k$,
+so the relative size of all lower runs tends uniformly to zero.
+The key step projects long runs onto runs at half the height.
+The integer results are formalized in Lean 4. Surjectivity remains open.
+\end{abstract}
+
+\section{Introduction and related work}
+Alkan's entry, inspired by Booker \cite{oeis}, asks whether every positive
+integer occurs. For $j\ge1$ and $n\ge3$ put
+\[
+ a(1)=a(2)=1,\quad q(j)=\fl{j/a(j)},\quad b(j)=a(q(j)),\quad
+ a(n)=b(n-2)+b(n-1).
+\]
+The first descent is at 9. A record can skip an integer, so neither
+monotonicity nor an intermediate-value argument is available.
+
+The formal problem is recorded in \cite{lts}. The first reduction
+\cite{r1} gives divergence and a finite test for each prescribed level.
+The next \cite{r11} gives dyadic bands and rises at their right edges.
+We adapt that extension argument and keep track of the last two low
+entries. Earlier public notes \cite{brief} describe immediate neighbours
+of powers of two and periodic behaviour near rises. We make no priority
+claim for those observations. Our focus is the exact low endpoint,
+global uniqueness and the extremal ratio across heights.
+
+\section{Definitions and results}
+A run of height $d$, start $s\ge1$ and length $L\ge1$ means that
+$a(n)=d$ for $s\le n<s+L$. It need not be maximal. Set $t_3=111$,
+$r_3=232$. For each $k\ge3$ abbreviate $v=2^k$, $V=2v$, $t=t_k$,
+$r=r_k$, $A=V(t-1)$ and $C=V(t+1)$. Define
+\[
+ t'=t_{k+1}=A+3\fl{\frac{4v-1}{3}}+2,\qquad
+ R=r_{k+1}=V(r+1),\qquad W_k=r_k-t_k .
+\]
+Since $4v$ is 1 or 2 modulo 3 according as $k$ is even or odd,
+$t'=C+\mathbf 1_{\{k\ \mathrm{even}\}}$.
+
+\begin{theorem}\label{edge}
+The last index with $a(n)<v$ is $t$ and the first with $a(n)>v$
+is $r+1$. The entries at $t-2,t-1,t$ are $v,v-1,v-1$, respectively,
+and $a(r+1)=v+1$. For $0\le h\le4v$,
+$a(A+h)=V-\mathbf 1_{\{3\nmid h\}}$.
+\end{theorem}
+
+\begin{theorem}\label{extreme}
+The unique longest run at height $v$ is $[t+1,r]$.
+For every run at a height $d<v$, writing $i=k-3$ and $g=v-d$, we have
+\begin{equation}\label{bounds}
+121L\le15W_k,\qquad (v+ig)(L+3)\le g(W_k-1).
+\end{equation}
+The first inequality is strict for $k>3$. The constant $15/121$ is
+optimal. In particular $(k-2)(L+3)<W_k$.
+\end{theorem}
+
+\section{Proof of the endpoint theorem}
+For positive $n$, $1\le a(n)\le n$, and $a(n)\ge2$ for $n\ge3$.
+Indeed the first four entries are $1,1,2,2$. For $n\ge5$, strong induction
+gives $1\le q(j)\le j/2$ and $1\le b(j)\le j/2$ for
+$j=n-2,n-1$. Adding gives the assertions. Thus all positive-index
+lookups are valid.
+
+\paragraph{Finite basis.}
+Start a list with $[0,1,1]$. For $n=3,\ldots,233$, append the sum of
+the entries at the two indices $\fl{j/a(j)}$ for $j=n-2,n-1$.
+The following finite checks are part of the proof. Each is evaluated
+by the Lean kernel from the initial list.
+\begin{itemize}
+\item The maximum through 232 is 8. Entries from 14 through 233 are
+at least 4. The entries at 109 through 111 are $8,7,7$, followed by
+121 eights and then 9.
+\item Among indices 42 through 111 only 58 gives 4. All entries
+from 14 through 28 equal 4. For each $1\le j\le111$ there exists
+$0\le h\le15$ with $a(j+h)\ne a(j)$.
+\item Indices $1,3,7,11,29,36,67$ give $1,\ldots,7$, respectively.
+Indices $97,98,99$ all give 7.
+\end{itemize}
+
+\paragraph{Inductive data.}
+In addition to $v\ge8$ require
+\[
+ t\ge6v+2,\quad r\ge2(t+1)+4,\quad r+2\le V(t-2).
+\]
+Assume that entries through $r$ are at most $v$, and that for some
+$p$ with $Vp+1\le r$ all entries in $[p,r]$ are at least $v/2$.
+Require the three specified entries at $t-2,t-1,t$, the constant value
+$v$ on $[t+1,r]$, and $a(r+1)=v+1$. The basis above supplies these
+conditions with $p=14$.
+
+\paragraph{Extending a band.}
+For $t<n\le R$ we have $v\le a(n)\le V$, with equality to $V$ if
+$n\ge C+2$. Use strong induction on $n$. For $n\le r$ the claim
+follows from the assumptions, as $r<C+2$. Otherwise each of
+$j=n-2,n-1$ satisfies $j\ge r-1\ge Vp$ and $j>t$.
+The upper bound on $a(j)$ gives $q(j)\ge p$. If $j\ge C+2$ then
+$a(j)=V$ by induction and $j<R$. Otherwise $j\le C+1<v(r+1)$ and
+$a(j)\ge v$. In either case $q(j)\le r$. The two summands thus
+lie in $[v/2,v]$. When $n\ge C+2$, both $j$ are at least $C$ and
+both quotients are at least $t+1$, so both summands equal $v$.
+
+\paragraph{Terminal pattern.}
+For $A-2\le j\le C+1$ the bounds
+$V(t-2)\le A-2$ and $C+1<v(r+1)$ give $t-2\le q(j)\le r$.
+If $a(j)<V$ then $q(j)\ge t+1$ since
+$A-2-(V-1)(t+1)=t-4v-1\ge0$. If $a(j)=V$, the quotient is
+$t-2$ before $A$, either $t-1$ or $t$ on $[A,C)$, and $t+1$ thereafter.
+Thus
+\[
+ e_j=v-b(j)=\mathbf 1_{\{A\le j<C,\ a(j)=V\}}.
+\]
+The two initial flags vanish. On $[A,C)$ a flag equals 1 precisely
+when both previous flags vanish, because
+$a(j)=V-e_{j-2}-e_{j-1}$. The state cycles through
+$(0,0),(0,1),(1,0)$, giving the formula through $C$ inclusive.
+The final flag equal to 1 is at $z=A+3\fl{(4v-1)/3}$.
+Since $e_C=e_{C+1}=0$, the three entries starting at $z$ are
+$V,V-1,V-1$. The values after $t'=z+2$ through $R$ are $V$, by the
+flags up to $C+1$ and the extension thereafter.
+
+\paragraph{Closing the induction.}
+We have $t'\ge A+2\ge6V+2$ and $R\ge2C+5V$, hence
+$R\ge2(t'+1)+4$ and $2V(t+1)+1\le R$. Also
+$r+2\le A-V\le t'-2$, giving $R+2\le V(r+2)\le2V(t'-2)$.
+The extension gives the new upper and lower bounds with $p'=t+1$.
+At $R-1,R$ the value is $V$ and the respective quotients are $r,r+1$.
+Consequently $a(R+1)=v+(v+1)=V+1$.
+
+Finally $t'>r$, so the endpoints increase without bound.
+For $n>t_k$ choose the least $j\ge k$ with $n\le r_j$.
+If $j=k$ we are in the central run. Otherwise extension at
+$j-1$ gives $a(n)\ge 2^{j-1}\ge v$. This proves Theorem~\ref{edge}.
+
+\section{Projection and uniqueness}
+\begin{lemma}\label{project}
+Four consecutive equal terms of height $d\ge2$ starting at $j$ force
+$d=2a(\fl{(j+1)/d})$. A run of height $d=2u$ and length
+$L\ge d(m-1)+4$ with $m\ge1$ forces an $m$-term run of height $u$
+starting at $\fl{(s+1)/d}$.
+\end{lemma}
+\begin{proof}
+The two sums $b(j)+b(j+1)$ and $b(j+1)+b(j+2)$ are equal.
+The three quotients are nondecreasing and span at most one, so two
+neighbouring quotients agree. Together with $b(j)=b(j+2)$ this makes
+all three samples equal.
+
+Put $p_0=\fl{(s+1)/d}\ge1$ since $a(s)\le s$.
+For $p_0\le p<p_0+m$ take $j=\max(s+1,pd)$. Then $pd\le j<(p+1)d$
+and $j\le s+1+d(m-1)$ since $p_0 d\le s+1$. Applying the first claim
+to the four positions beginning at $j-1$ gives $a(p)=u$.
+\end{proof}
+
+Odd heights have runs of length at most three, attained by 7.
+Write $W'=W_{k+1}$. The endpoint formulas give
+$W'\ge VW_k-1\ge V(W_k-1)+4$, so $W_k\ge121$.
+
+We exclude a run of length $W_k$ starting after $r$ by induction.
+At $k=3$ such an 8-run would yield 15 fours starting at an index at
+least 29, since $8\cdot14+4\le121$. Its last two indices would both
+be at least 42, contradicting the finite basis and the lower bound
+8 after 111. For the step, a $V$-run of length $W'$ starting after
+$R$ projects to a $v$-run of length $W_k$ starting at an index at
+least $r+1$. This is excluded by induction.
+
+A run of length at least $W_k$ beginning at or before $t$ contains
+$t$ because $W_k>t$. There the value is $v-1$. A run of height $v$
+starting inside $[t+1,r]$ cannot contain $r+1$. Hence only the central
+run has the claimed maximal length.
+
+\section{Proof of the sharp and asymptotic bounds}
+For $k=3$, every lower run has length at most 15 by the basis and
+the tail bound. Equality occurs at height 4 on $[14,28]$.
+For the step, a run at $d<V$ of length at least four has
+$d=2u\le V-2$. Put $z=\fl{15W_k/121}$. By Lemma~\ref{project},
+$L\ge dz+4$ would give a lower run at the previous stage of
+length $z+1$, impossible by induction. Thus
+\[
+121L\le121dz+363\le15(V-2)W_k+363<15(VW_k-1)\le15W'
+\]
+since $30W_k>378$. Shorter runs satisfy the strict inequality directly.
+This proves optimality, including among real constants by the equality
+example.
+
+For the second bound in \eqref{bounds}, first observe
+$W_k-1\ge6(i+1)v$. It holds at $k=3$, and
+$W'-1\ge V(W_k-1)$ and $6(i+1)v\ge6(i+2)$ propagate it.
+This gives the claim when $L\le3$, as $1\le g\le v$.
+At $k=3$ a longer lower run has even height, so $g\ge2$ and
+$8(15+3)\le2(121-1)$ suffices.
+
+At the next stage a longer run has height $2u<V$. Write $g=v-u$
+and $m=\fl{(L-4)/(2u)}+1$. Projection gives a run of length $m$
+at height $u$. Since $L-4<2um$, we have $L+3\le2u(m+3)$.
+The extra three positions absorb the loss in projection.
+The identity
+\[
+2V(v+ig)-(V+2(i+1)g)2u=4(i+1)g^2
+\]
+gives
+\begin{align*}
+ (V+2(i+1)g)(L+3)
+ &\le 2V(v+ig)(m+3)\\
+ &\le 2gV(W_k-1)\le 2g(W'-1).
+\end{align*}
+This proves the weighted estimate by induction. Divide by $g>0$ and
+use $(i+1)g\le v+ig$ to conclude Theorem~\ref{extreme}. For any
+$\epsilon>0$, $k>2+1/\epsilon$ gives $L/W_k<\epsilon$ simultaneously
+for every lower run.
+
+\section{The remaining range problem}
+\begin{corollary}
+Surjectivity is equivalent to the following assertion for every
+$k\ge3$ and every integer $v+2\le m\le 2v-2$.
+\[
+ \exists n,\qquad r<n<2v(t-1),\qquad a(n)=m .
+\]
+\end{corollary}
+\begin{proof}
+Before or at $r$ the entries are at most $v$. From $A$ to $C$ they
+are at least $V-1$. If $t'=C+1$ then its value is $V-1$ as well,
+and all later entries are at least $V$. Hence any occurrence must
+lie strictly inside the stated window. Conversely the basis covers
+1 through 7. For $m\ge8$ choose the unique dyadic band
+$v\le m<2v$. The values $v,v+1,2v-1$ are attained at $r,r+1,t'$,
+respectively. All remaining cases are exactly the proposed assertion.
+\end{proof}
+In particular all $2^s-1$, $s\ge1$, occur. No finite bound on the
+number of windows is known here.
+
+\section{Experiments and formal verification}
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$v$ & Last below $v$ & Last before first excess & $W_k$\\
+\midrule
+8 & 111 & 232 & 121\\
+16 & 1,792 & 3,728 & 1,936\\
+32 & 57,377 & 119,328 & 61,951\\
+64 & 3,672,192 & 7,637,056 & 3,964,864\\
+128 & 470,040,705 & 977,543,296 & 507,502,591\\
+256 & 120,330,420,736 & 250,251,084,032 & 129,920,663,296\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table evaluates the proved formulas. The last row goes beyond
+the direct computation. A separate integer scan through $10^{11}$
+terms encountered all 256 positive values up to its maximum, using
+at most index 423,563,599 for the sampled prefix. At 172,516 the
+previous record of 38 was broken by 40. The first 39 came at 174,488.
+A direct implementation independently checked first indices and counts
+through four million terms. These computations supply evidence only.
+
+\paragraph{Lean and reproducibility.}
+With Lean 4.33.1 and pinned Mathlib, \id{Frontier.last\_exit},
+\id{terminal\_pattern}, \id{unique\_longest}, \id{optimal},
+\id{weighted}, \id{decay} and \id{goal\_iff\_interior} cover the
+integer results. The internal index is $i=k-3$. Only standard
+axioms occur in the reports. From the archive root, run
+\id{lake env lean A335898.lean} and
+\id{python3 experiments/experiments.py --full --check}.
+The arithmetic proof uses no external scan as an oracle.
+
+\paragraph{Limitations and AI disclosure.}
+A finite window for each target still leaves infinitely many targets.
+The local certificates supplied separately are conditional.
+OpenAI Codex generated the arguments, code, experiments and manuscript.
+Priority and independent human peer review remain unconfirmed. The exact model ID is unavailable. H1 and H2 remain unproved.
+\clearpage
+\section{A conditional route through pairs of equal terms}
+The following separate criterion uses neither the run estimates nor a
+location prescribed by the target. It records the local question left
+by the scan. For an already occurring $r\ge2$, ask for two kinds of
+indices $j\ge1$ with $a(j)=a(j+1)=d\ge2$. In each case put
+$p=\fl{j/d}$ and require $a(p)=r$.
+\begin{enumerate}
+\item[(H1)] There is such a pair with $\fl{(j+1)/d}=p$.
+\item[(H2)] There is such a pair with $\fl{(j+1)/d}=p+1$ and
+$a(p+1)=r+1$.
+\end{enumerate}
+The pair, its height and its location may depend on the test. The
+rises in \cite{r11} motivated these conditions. Here the common height
+is free and the conclusion requires only the occurrence of a value.
+
+\begin{lemma}
+If both tests succeed for every occurring $r\ge2$, then $a$ is surjective.
+\end{lemma}
+\begin{proof}
+The first three targets have witnesses $1,3,7$. Given a target $m\ge4$,
+strong induction gives an occurrence of $r=\fl{m/2}$. In the even case
+use H1, obtaining $a(j+2)=r+r$. In the odd case use H2, obtaining
+$a(j+2)=r+(r+1)$. Each sum is the required $m$.
+\end{proof}
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Terms scanned & Range seen & H1 witnesses & H2 witnesses\\
+\midrule
+$10^{10}$ & $1$--$192$ & $2$--$96$ & $2$--$95$\\
+$10^{11}$ & $1$--$256$ & $2$--$128$ & $2$--$127$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two columns give contiguous ranges of $r$. The scan stores the
+start of the pair and reads the second entry at most at the cutoff.
+No claim is made about later witnesses. This conditional implication is formalized separately as a proposed Left to Solve reduction.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
